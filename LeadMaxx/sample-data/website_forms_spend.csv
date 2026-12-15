@@ -1,0 +1,12 @@
+source,external_campaign_id,campaign_name,channel_type,date,spend,currency,target_industry
+website_forms,website_forms-01,Website Contact,BTL,2026-01-01,179200,INR,Retail
+website_forms,website_forms-02,Website Contact,BTL,2026-02-01,181600,INR,Retail
+website_forms,website_forms-03,Website Contact,BTL,2026-03-01,184000,INR,Retail
+website_forms,website_forms-04,Website Contact,BTL,2026-04-01,186400,INR,Retail
+website_forms,website_forms-05,Website Contact,BTL,2026-05-01,184000,INR,Retail
+website_forms,website_forms-06,Website Contact,BTL,2026-06-01,188800,INR,Education
+website_forms,website_forms-07,Website Contact,BTL,2026-07-01,193600,INR,Financial services
+website_forms,website_forms-08,Website Contact,BTL,2026-08-01,198400,INR,Manufacturing
+website_forms,website_forms-09,Website Contact,BTL,2026-09-01,203200,INR,Healthcare
+website_forms,website_forms-10,Website Contact,BTL,2026-10-01,208000,INR,Retail
+website_forms,website_forms-11,Website Contact,BTL,2026-11-01,212800,INR,Education

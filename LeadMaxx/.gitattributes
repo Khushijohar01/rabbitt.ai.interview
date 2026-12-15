@@ -1,0 +1,4 @@
+*.sh text eol=lf
+
+# Preserve Markdown hard breaks in the supplied specification.
+LEADMAXX_SPEC.md whitespace=-blank-at-eol

@@ -1,0 +1,8 @@
+services:
+  identity:
+    command: ["start", "--http-enabled=true", "--import-realm"]
+    environment:
+      KC_HOSTNAME: "${APP_PUBLIC_URL:?Set the HTTPS public origin before release}/identity"
+  web:
+    ports: !override
+      - "127.0.0.1:${WEB_PORT:-3000}:8080"

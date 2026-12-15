@@ -1,0 +1,12 @@
+source,external_campaign_id,campaign_name,channel_type,date,spend,currency,target_industry
+google_ads,google_ads-01,Managed Cloud,TTL,2026-01-01,115200,INR,Manufacturing
+google_ads,google_ads-02,Managed Cloud,TTL,2026-02-01,117600,INR,Manufacturing
+google_ads,google_ads-03,Managed Cloud,TTL,2026-03-01,120000,INR,Manufacturing
+google_ads,google_ads-04,Managed Cloud,TTL,2026-04-01,122400,INR,Manufacturing
+google_ads,google_ads-05,Managed Cloud,TTL,2026-05-01,120000,INR,Manufacturing
+google_ads,google_ads-06,Managed Cloud,TTL,2026-06-01,124800,INR,Healthcare
+google_ads,google_ads-07,Managed Cloud,TTL,2026-07-01,129600,INR,Retail
+google_ads,google_ads-08,Managed Cloud,TTL,2026-08-01,134400,INR,Education
+google_ads,google_ads-09,Managed Cloud,TTL,2026-09-01,139200,INR,Financial services
+google_ads,google_ads-10,Managed Cloud,TTL,2026-10-01,144000,INR,Manufacturing
+google_ads,google_ads-11,Managed Cloud,TTL,2026-11-01,148800,INR,Healthcare

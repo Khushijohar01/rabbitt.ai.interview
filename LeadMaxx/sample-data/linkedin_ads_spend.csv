@@ -1,0 +1,12 @@
+source,external_campaign_id,campaign_name,channel_type,date,spend,currency,target_industry
+linkedin_ads,linkedin_ads-01,Security Leaders,BTL,2026-01-01,147200,INR,Healthcare
+linkedin_ads,linkedin_ads-02,Security Leaders,BTL,2026-02-01,149600,INR,Healthcare
+linkedin_ads,linkedin_ads-03,Security Leaders,BTL,2026-03-01,152000,INR,Healthcare
+linkedin_ads,linkedin_ads-04,Security Leaders,BTL,2026-04-01,154400,INR,Healthcare
+linkedin_ads,linkedin_ads-05,Security Leaders,BTL,2026-05-01,152000,INR,Healthcare
+linkedin_ads,linkedin_ads-06,Security Leaders,BTL,2026-06-01,156800,INR,Retail
+linkedin_ads,linkedin_ads-07,Security Leaders,BTL,2026-07-01,161600,INR,Education
+linkedin_ads,linkedin_ads-08,Security Leaders,BTL,2026-08-01,166400,INR,Financial services
+linkedin_ads,linkedin_ads-09,Security Leaders,BTL,2026-09-01,171200,INR,Manufacturing
+linkedin_ads,linkedin_ads-10,Security Leaders,BTL,2026-10-01,176000,INR,Healthcare
+linkedin_ads,linkedin_ads-11,Security Leaders,BTL,2026-11-01,180800,INR,Retail

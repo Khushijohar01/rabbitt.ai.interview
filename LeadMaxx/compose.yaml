@@ -1,0 +1,182 @@
+name: leadmaxx
+
+x-api: &api
+  image: ${COMPOSE_PROJECT_NAME:-leadmaxx}-api
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+
+x-database-env: &database-env
+  PGHOST: postgres
+  PGDATABASE: leadmaxx
+  OIDC_ISSUER: "${APP_PUBLIC_URL:-http://localhost:3000}/identity/realms/leadmaxx"
+
+services:
+  postgres:
+    build: ./infra/postgres
+    image: ${COMPOSE_PROJECT_NAME:-leadmaxx}-postgres
+    environment:
+      POSTGRES_DB: leadmaxx
+      POSTGRES_PASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      POSTGRES_INITDB_ARGS: "--auth-local=peer --auth-host=scram-sha-256"
+      HEALTH_DB_PASSWORD: "${HEALTH_DB_PASSWORD:?Set HEALTH_DB_PASSWORD in .env}"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks: [database]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "leadmaxx"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  database-bootstrap:
+    image: ${COMPOSE_PROJECT_NAME:-leadmaxx}-postgres
+    depends_on:
+      postgres:
+        condition: service_healthy
+    entrypoint: ["psql", "--no-psqlrc", "--quiet", "--set", "ON_ERROR_STOP=1", "--file", "/opt/leadmaxx-bootstrap.sql"]
+    environment:
+      <<: *database-env
+      PGUSER: postgres
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}"
+      MIGRATION_DB_PASSWORD: "${MIGRATION_DB_PASSWORD:?Set MIGRATION_DB_PASSWORD in .env}"
+      APP_DATABASE_PASSWORD: "${APP_DATABASE_PASSWORD:?Set APP_DATABASE_PASSWORD in .env}"
+      IDENTITY_DB_PASSWORD: "${IDENTITY_DB_PASSWORD:?Set IDENTITY_DB_PASSWORD in .env}"
+    networks: [database]
+
+  migrate:
+    <<: *api
+    pull_policy: never
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      database-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      <<: *database-env
+      APP_DATABASE_USER: leadmaxx_migrate
+      APP_DATABASE_PASSWORD: "${MIGRATION_DB_PASSWORD:?Set MIGRATION_DB_PASSWORD in .env}"
+    networks: [database]
+
+  seed:
+    <<: *api
+    pull_policy: never
+    command: ["python", "-m", "app.seed"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      <<: *database-env
+      GUEST_DEMO_ENABLED: "${GUEST_DEMO_ENABLED:-true}"
+      DEMO_DATA: "${DEMO_DATA:-true}"
+      APP_DATABASE_USER: leadmaxx_app
+      APP_DATABASE_PASSWORD: "${APP_DATABASE_PASSWORD:?Set APP_DATABASE_PASSWORD in .env}"
+    networks: [database]
+
+  identity:
+    build: ./infra/identity
+    command: ["start-dev", "--import-realm"]
+    depends_on:
+      database-bootstrap:
+        condition: service_completed_successfully
+    environment:
+      APP_PUBLIC_URL: "${APP_PUBLIC_URL:-http://localhost:3000}"
+      KC_HOSTNAME: "${APP_PUBLIC_URL:-http://localhost:3000}/identity"
+      KC_HTTP_RELATIVE_PATH: /identity
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      KC_DB: postgres
+      KC_DB_URL: "${KEYCLOAK_JDBC_URL:-jdbc:postgresql://postgres:5432/leadmaxx_identity}"
+      KC_DB_USERNAME: leadmaxx_identity
+      KC_DB_PASSWORD: "${IDENTITY_DB_PASSWORD:?Set IDENTITY_DB_PASSWORD in .env}"
+      DEMO_CRO_PASSWORD: "${DEMO_CRO_PASSWORD:?Set DEMO_CRO_PASSWORD in .env}"
+      DEMO_MARKETING_PASSWORD: "${DEMO_MARKETING_PASSWORD:?Set DEMO_MARKETING_PASSWORD in .env}"
+      DEMO_SALES_PASSWORD: "${DEMO_SALES_PASSWORD:?Set DEMO_SALES_PASSWORD in .env}"
+      DEMO_ANALYTICS_SECRET: "${DEMO_ANALYTICS_SECRET:?Set DEMO_ANALYTICS_SECRET in .env}"
+      DEMO_CRM_SECRET: "${DEMO_CRM_SECRET:?Set DEMO_CRM_SECRET in .env}"
+      DEMO_SALES_SECRET: "${DEMO_SALES_SECRET:?Set DEMO_SALES_SECRET in .env}"
+    networks: [default, database]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "exec 3<>/dev/tcp/127.0.0.1/9000; printf 'GET /identity/health/ready HTTP/1.0\r\n\r\n' >&3; read -r status <&3; [[ \"$$status\" == *' 200 '* ]]"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+
+  api:
+    <<: *api
+    build:
+      context: ./backend
+      additional_contexts:
+        samples: ./sample-data
+        mcpserver: ./mcp-server
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    environment:
+      <<: *database-env
+      GUEST_DEMO_ENABLED: "${GUEST_DEMO_ENABLED:-true}"
+      PGUSER: leadmaxx_health
+      PGPASSWORD: "${HEALTH_DB_PASSWORD:?Set HEALTH_DB_PASSWORD in .env}"
+      APP_DATABASE_USER: leadmaxx_app
+      APP_DATABASE_PASSWORD: "${APP_DATABASE_PASSWORD:?Set APP_DATABASE_PASSWORD in .env}"
+      MCP_RESOURCE_URL: "${APP_PUBLIC_URL:-http://localhost:3000}/mcp"
+      LLM_API_KEY: "${LLM_API_KEY:-}"
+      LLM_MODEL: "${LLM_MODEL:-gpt-4.1-mini}"
+      LLM_MODE: "${LLM_MODE:-disabled}"
+      HUBSPOT_ACCESS_TOKEN: "${HUBSPOT_ACCESS_TOKEN:-}"
+      HUBSPOT_CURRENCY: "${HUBSPOT_CURRENCY:-INR}"
+      HUBSPOT_MODE: "${HUBSPOT_MODE:-disabled}"
+      OIDC_JWKS_URL: http://identity:8080/identity/realms/leadmaxx/protocol/openid-connect/certs
+      NO_PROXY: "localhost,127.0.0.1,identity,postgres"
+      no_proxy: "localhost,127.0.0.1,identity,postgres"
+    networks: [default, database]
+    healthcheck:
+      test: ["CMD", "python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=4).close()"]
+      interval: 3s
+      timeout: 5s
+      retries: 10
+
+  crm-worker:
+    <<: *api
+    pull_policy: never
+    profiles: [crm]
+    command: ["python", "-m", "app.crm"]
+    depends_on:
+      api:
+        condition: service_healthy
+    environment:
+      <<: *database-env
+      APP_DATABASE_USER: leadmaxx_app
+      APP_DATABASE_PASSWORD: "${APP_DATABASE_PASSWORD:?Set APP_DATABASE_PASSWORD in .env}"
+      HUBSPOT_ACCESS_TOKEN: "${HUBSPOT_ACCESS_TOKEN:-}"
+      HUBSPOT_CURRENCY: "${HUBSPOT_CURRENCY:-INR}"
+      HUBSPOT_MODE: "${HUBSPOT_MODE:-disabled}"
+    networks: [default, database]
+
+  web:
+    build: ./frontend
+    environment:
+      APP_PUBLIC_URL: "${APP_PUBLIC_URL:-http://localhost:3000}"
+      WEB_CHATGPT_EMBED: "${WEB_CHATGPT_EMBED:-false}"
+      NGINX_ENVSUBST_FILTER: "^(APP_PUBLIC_URL|WEB_CHATGPT_EMBED)"
+    depends_on:
+      api:
+        condition: service_healthy
+      identity:
+        condition: service_healthy
+    ports:
+      - "${WEB_BIND_HOST:-127.0.0.1}:${WEB_PORT:-3000}:8080"
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: ["CMD", "wget", "-Y", "off", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/live"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+networks:
+  database:
+    internal: true
+
+volumes:
+  postgres_data:

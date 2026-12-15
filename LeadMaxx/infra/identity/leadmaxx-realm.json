@@ -1,0 +1,286 @@
+{
+  "realm": "leadmaxx",
+  "displayName": "LeadMaxx",
+  "enabled": true,
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "resetPasswordAllowed": false,
+  "rememberMe": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "failureFactor": 5,
+  "accessTokenLifespan": 300,
+  "clientScopes": [
+    {
+      "name": "leadmaxx",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "LeadMaxx API audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "leadmaxx-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "leads:read",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": []
+    },
+    {
+      "name": "analytics:read",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": []
+    },
+    {
+      "name": "planner:read",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": []
+    },
+    {
+      "name": "profile",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "Preferred username",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-property-mapper",
+          "config": {
+            "user.attribute": "username",
+            "claim.name": "preferred_username",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "basic",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "false"
+      },
+      "protocolMappers": [
+        {
+          "name": "Subject",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-sub-mapper",
+          "config": {
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "name": "crm:write",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": []
+    },
+    {
+      "name": "sales:read",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": []
+    },
+    {
+      "name": "sales:report_own",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": []
+    },
+    {
+      "name": "mcp",
+      "protocol": "openid-connect",
+      "attributes": {
+        "include.in.token.scope": "true"
+      },
+      "protocolMappers": [
+        {
+          "name": "LeadMaxx MCP resource",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "${APP_PUBLIC_URL}/mcp",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        }
+      ]
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "leadmaxx-web",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": false,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "leadmaxx"
+      ],
+      "redirectUris": [
+        "${APP_PUBLIC_URL}/"
+      ],
+      "webOrigins": [
+        "${APP_PUBLIC_URL}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "${APP_PUBLIC_URL}/"
+      }
+    },
+    {
+      "clientId": "leadmaxx-analytics",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": false,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "secret": "${DEMO_ANALYTICS_SECRET}",
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "leadmaxx",
+        "leads:read",
+        "analytics:read",
+        "planner:read"
+      ],
+      "optionalClientScopes": [
+        "mcp"
+      ]
+    },
+    {
+      "clientId": "leadmaxx-crm",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": false,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "secret": "${DEMO_CRM_SECRET}",
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "leadmaxx",
+        "leads:read",
+        "crm:write"
+      ],
+      "optionalClientScopes": [
+        "mcp"
+      ]
+    },
+    {
+      "clientId": "leadmaxx-sales",
+      "protocol": "openid-connect",
+      "enabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "fullScopeAllowed": false,
+      "publicClient": false,
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true,
+      "secret": "${DEMO_SALES_SECRET}",
+      "defaultClientScopes": [
+        "basic",
+        "profile",
+        "leadmaxx",
+        "leads:read",
+        "sales:read",
+        "sales:report_own"
+      ],
+      "optionalClientScopes": [
+        "mcp"
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "2abaee19-9022-4a81-9324-000000000010",
+      "username": "demo-cro",
+      "enabled": true,
+      "firstName": "Demo",
+      "lastName": "CRO",
+      "email": "demo-cro@northstar.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_CRO_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "2abaee19-9022-4a81-9324-000000000011",
+      "username": "demo-marketing",
+      "enabled": true,
+      "firstName": "Demo",
+      "lastName": "Marketing",
+      "email": "demo-marketing@northstar.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_MARKETING_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "id": "2abaee19-9022-4a81-9324-000000000012",
+      "username": "demo-sales",
+      "enabled": true,
+      "firstName": "Demo",
+      "lastName": "Sales",
+      "email": "demo-sales@northstar.example",
+      "emailVerified": true,
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${DEMO_SALES_PASSWORD}",
+          "temporary": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+source,external_campaign_id,campaign_name,channel_type,date,spend,currency,target_industry
+meta_ads,meta_ads-01,Cloud Awareness,ATL,2026-01-01,83200,INR,Financial services
+meta_ads,meta_ads-02,Cloud Awareness,ATL,2026-02-01,85600,INR,Financial services
+meta_ads,meta_ads-03,Cloud Awareness,ATL,2026-03-01,88000,INR,Financial services
+meta_ads,meta_ads-04,Cloud Awareness,ATL,2026-04-01,90400,INR,Financial services
+meta_ads,meta_ads-05,Cloud Awareness,ATL,2026-05-01,88000,INR,Financial services
+meta_ads,meta_ads-06,Cloud Awareness,ATL,2026-06-01,92800,INR,Manufacturing
+meta_ads,meta_ads-07,Cloud Awareness,ATL,2026-07-01,97600,INR,Healthcare
+meta_ads,meta_ads-08,Cloud Awareness,ATL,2026-08-01,102400,INR,Retail
+meta_ads,meta_ads-09,Cloud Awareness,ATL,2026-09-01,107200,INR,Education
+meta_ads,meta_ads-10,Cloud Awareness,ATL,2026-10-01,112000,INR,Financial services
+meta_ads,meta_ads-11,Cloud Awareness,ATL,2026-11-01,116800,INR,Manufacturing

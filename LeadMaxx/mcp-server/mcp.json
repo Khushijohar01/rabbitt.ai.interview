@@ -1,0 +1,10 @@
+{
+  "mcpServers": {
+    "leadmaxx": {
+      "url": "http://localhost:3000/mcp",
+      "headers": {
+        "Authorization": "Bearer ${LEADMAXX_MCP_ACCESS_TOKEN}"
+      }
+    }
+  }
+}
